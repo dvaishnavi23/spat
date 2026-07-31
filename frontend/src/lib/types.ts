@@ -83,4 +83,6 @@ export interface LiteratureEdge {
 
 export interface LiteratureResult {
   edges: LiteratureEdge[]
+  /** True when the backend had no ANTHROPIC_API_KEY configured and returned illustrative demo data instead. */
+  demo?: boolean
 }

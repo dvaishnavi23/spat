@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { Microscope, RotateCcw } from "lucide-react"
+import { Microscope, RotateCcw, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { UploadScreen } from "@/components/UploadScreen"
 import { ColumnMapper } from "@/components/ColumnMapper"
@@ -181,15 +181,24 @@ function App() {
             {searchError && <ErrorBanner message={searchError} onRetry={runSearch} />}
 
             {literatureResult && placedTypes.length >= 2 && (
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_1fr]">
-                <MindMap
-                  placedTypes={placedTypes}
-                  cellTypes={currentRoi.cellTypes}
-                  result={literatureResult}
-                  selected={selectedSatellite}
-                  onSelect={setSelectedSatellite}
-                />
-                <DetailPanel result={literatureResult} selected={selectedSatellite} />
+              <div className="flex flex-col gap-3">
+                {literatureResult.demo && (
+                  <div className="flex items-center gap-2 rounded-md border border-accent/30 bg-accent/10 px-3 py-2 text-xs text-accent-soft">
+                    <Sparkles className="size-3.5 shrink-0" aria-hidden />
+                    Demo mode: the backend has no ANTHROPIC_API_KEY configured, so these are illustrative
+                    example patterns, not a live literature search.
+                  </div>
+                )}
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_1fr]">
+                  <MindMap
+                    placedTypes={placedTypes}
+                    cellTypes={currentRoi.cellTypes}
+                    result={literatureResult}
+                    selected={selectedSatellite}
+                    onSelect={setSelectedSatellite}
+                  />
+                  <DetailPanel result={literatureResult} selected={selectedSatellite} />
+                </div>
               </div>
             )}
           </div>

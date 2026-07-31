@@ -3,19 +3,27 @@ import express from "express";
 import cors from "cors";
 import Anthropic from "@anthropic-ai/sdk";
 import { buildPrompt, SYSTEM_PROMPT } from "./prompt.js";
+import { buildMockLiteratureResult } from "./mockLiterature.js";
 
 const PORT = process.env.PORT ? Number(process.env.PORT) : 8787;
 const CORS_ORIGIN = process.env.CORS_ORIGIN || "http://localhost:5173";
 const MODEL = "claude-opus-5";
 
-if (!process.env.ANTHROPIC_API_KEY) {
-  console.error(
-    "ANTHROPIC_API_KEY is not set. Copy .env.example to .env and add your key from https://console.anthropic.com/settings/keys"
+// Demo mode lets the whole app -- including the mind map -- be explored
+// without a real API key: it returns clearly-labeled illustrative patterns
+// instead of calling Anthropic. It's on automatically whenever no key is
+// configured, and can be forced on/off with DEMO_MODE for testing.
+const DEMO_MODE =
+  process.env.DEMO_MODE === "true" ||
+  (process.env.DEMO_MODE !== "false" && !process.env.ANTHROPIC_API_KEY?.trim());
+
+if (DEMO_MODE) {
+  console.log(
+    "Running in DEMO MODE (no ANTHROPIC_API_KEY set) -- literature search returns illustrative example data instead of calling Anthropic. Set ANTHROPIC_API_KEY in .env for real results."
   );
-  process.exit(1);
 }
 
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+const anthropic = DEMO_MODE ? null : new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
 const app = express();
 app.use(cors({ origin: CORS_ORIGIN }));
@@ -64,6 +72,13 @@ app.post("/api/literature-search", async (req, res) => {
       context: context ?? { tissue: "", region: "" },
       stats,
     });
+
+    if (DEMO_MODE) {
+      // Small artificial delay so the UI's loading state reads naturally,
+      // rather than resolving suspiciously instantly.
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      return res.json(buildMockLiteratureResult(pairs, maxPatterns));
+    }
 
     const response = await runWithPauseHandling({
       model: MODEL,
@@ -150,7 +165,7 @@ function friendlyErrorMessage(err) {
   return "Literature search failed unexpectedly. Please retry.";
 }
 
-app.get("/api/health", (_req, res) => res.json({ ok: true }));
+app.get("/api/health", (_req, res) => res.json({ ok: true, demoMode: DEMO_MODE }));
 
 app.listen(PORT, () => {
   console.log(`IMC Spatial Explorer backend listening on http://localhost:${PORT}`);

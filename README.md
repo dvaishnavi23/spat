@@ -41,7 +41,8 @@ cp .env.example .env
 ```
 
 Edit `.env` and set `ANTHROPIC_API_KEY` to a key from
-[console.anthropic.com/settings/keys](https://console.anthropic.com/settings/keys).
+[console.anthropic.com/settings/keys](https://console.anthropic.com/settings/keys) —
+or leave it blank to run in **demo mode** (see below).
 
 ```bash
 npm run dev   # or: npm start
@@ -66,6 +67,18 @@ lab, spatial stats) works with the frontend alone.
 Click **"Load example dataset"** on the landing screen to explore the app
 immediately with a synthetic multi-ROI lymph node + tumor dataset generated
 client-side — no CSV or API key required for that part.
+
+## Demo mode (no API key required)
+
+If the backend starts with no `ANTHROPIC_API_KEY` set, it automatically runs
+in **demo mode**: the `/api/literature-search` endpoint returns clearly
+labeled illustrative example patterns instead of calling Anthropic, so the
+entire app — including the mind-map result visualization — is explorable
+end-to-end with zero setup. The UI shows a small "Demo mode" notice above
+the mind map whenever this is active, and every mock pattern's source field
+says so explicitly rather than faking a citation. Set `ANTHROPIC_API_KEY` in
+`backend/.env` (or `DEMO_MODE=false`) to switch to real, live-search-grounded
+results; set `DEMO_MODE=true` to force demo mode on even with a key present.
 
 ## CSV format
 
