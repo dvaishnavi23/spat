@@ -47,7 +47,7 @@
       },
       "finding": {
         "title": "Every spot is a mixture",
-        "reported": "Each Visium spot is about 55 µm across and holds several cells. The authors estimated every spot's cell-type mix by matching it to single-cell data from similar tumors, and the cell types landed in the regions a pathologist expected.",
+        "reported": "Each Visium spot is about 55 µm across and holds several cells. The authors estimated every spot's cell-type mix with a model (Stereoscope) trained on single-cell data matched by tumor subtype. The text says cell types were associated with the matching pathologist annotations, but gives no numerical agreement score.",
         "inferred": "",
         "game_note": "Here each spot's genes come from a made-up cell-type mix. Real spots blur at region edges in the same way."
       }
@@ -67,7 +67,7 @@
       },
       "finding": {
         "title": "Inflammatory fibroblasts sit with lymphocytes",
-        "reported": "Inflammatory fibroblasts (iCAFs) were found across invasive cancer, stroma and lymphocyte aggregates, and they co-localized with B cells and CD4+ and CD8+ T cells in both the six in-house samples and seven external HER2+ tumors.",
+        "reported": "Inflammatory fibroblasts (iCAFs) were found across invasive cancer, stroma and lymphocyte aggregates, and they co-localized with B cells and CD4+ and CD8+ T cells. The spatial data were six in-house samples plus seven external HER2+ tumors; the text does not break the co-localization down per cohort.",
         "inferred": "Spots rich in iCAFs and T cells sat next to chemokine ligand and receptor pairs such as CXCL12/CXCL14 with CXCR4, and CXCL10 with CXCR3. The authors propose iCAFs help regulate immune cells. This is predicted from expression, not tested.",
         "game_note": "Now switch on CXCL12 and CXCL14 and look at the aggregate you found."
       }
@@ -88,7 +88,7 @@
       },
       "finding": {
         "title": "PD-L1 macrophages stand next to PD-1 T cells",
-        "reported": "A macrophage type called LAM2 correlated positively with T cells in eight tumors across all three breast cancer subtypes. Spots containing both showed CD274 with PDCD1 and PDCD1LG2 with PDCD1 co-expression. Separately, immune profiling found PD-L1/PD-L2+ macrophage populations associated with patient outcome.",
+        "reported": "A macrophage type called LAM2 correlated positively with CD4+ and CD8+ T cells in eight tumors across all three breast cancer subtypes. Spots containing both showed CD274 with PDCD1 and PDCD1LG2 with PDCD1 co-expression. Separately, the CITE-seq immune profiling (a different part of the study) found PD-L1/PD-L2+ macrophage populations associated with clinical outcome.",
         "inferred": "The authors read this as a sign of immunoregulatory interaction. It rests on proximity and expression. The paper did not test whether these macrophages switch T cells off, and this game does not claim they do.",
         "game_note": "PD-L1 alone or PD-1 alone was not enough here. The finding is about the pair being neighbors."
       }
@@ -120,5 +120,5 @@
     "win_condition": "Complete all four objectives by tagging three correct spots for each.",
     "fail_condition": "None. Wrong tags only cost accuracy and show a clue."
   },
-  "takeaway_summary": "Cells that signal to each other tend to live next to each other. In these breast tumors, PD-L1/PD-L2+ macrophages, PD-1+ T cells and different fibroblast types occupy recognizable neighborhoods. The paper maps those neighborhoods. It does not show what they do to the tumor."
+  "takeaway_summary": "In these breast tumors, PD-L1/PD-L2+ macrophages, PD-1+ T cells and different fibroblast types were found in recognizable neighborhoods, and the authors infer that some of them interact. The paper maps those neighborhoods. It does not show what they do to the tumor."
 }

@@ -3,11 +3,28 @@
 This project was made in a single Claude Code session (Claude Sonnet 5.5) with me steering. This page says what that
 actually involved, so it isn't oversold.
 
-## What was not used
+## Two phases
 
-- **No subagents.** One agent did all the work. Nothing was fanned out or run in parallel.
-- **The skills were not a pipeline.** The four skills in `.claude/skills/` are Markdown instructions. They were read as
-  reference and followed by hand. No script in this repo calls them, and nothing runs them automatically.
+**Phase 1, the build.** One agent, no subagents. The four skills in `.claude/skills/` were read as reference and followed
+by hand, not invoked through the Skill tool. Most of the code, tests and the level spec came from this phase.
+
+**Phase 2, the audit.** After the push I ran the four skills through the Skill tool and used each as a checklist against the
+repo, and spawned one reviewer subagent to fact-check the findings against the paper. Results:
+
+- Data file vs `visium-data-prep`: matches the format (2,500 unique spots, 16 genes, `expr` length matches, values 0..1).
+- Code vs `visium-web-builder`: Canvas renderer, spatial-hash hit testing, DOM-free engine, synthetic fallback, locked
+  "Compare with Real Paper" button all present. The skill's "Intervention Deck" was deliberately dropped because the paper
+  does not support a therapy mechanic.
+- Level vs `cancer-game-designer`: loop matches, tooltips under 20 words. One deviation: findings unlock per objective, not
+  only after the whole level is won.
+- Spec vs `cancer-paper-decoder`: same shape, with `objectives` in place of the skill's win/fail `mechanics`.
+- **The reviewer subagent failed.** Its fetch of nature.com was blocked and it stopped without checking anything. I then did
+  the check myself against the PMC full text (first ~100k of ~168k characters, read through a summarizing fetch, so it is
+  not a line-by-line read). Result: most claims held, and five were worded too strongly and were softened: the pathologist
+  agreement (the paper gives no score), how spot proportions were estimated, the per-cohort co-localization claim, the
+  LAM2 T-cell types, and the takeaway line "cells that signal to each other live next to each other".
+
+The skills are still just Markdown. Nothing in the repo executes them.
 
 ## The skills
 
@@ -60,6 +77,6 @@ Claude Project they came from.
 
 ## Still unchecked
 
-- Finding texts are paraphrased from the paper by the agent and should be read against it before being relied on.
+- Finding texts were checked once, against a partial machine-summarized read of the paper. Read them against the full text before relying on them.
 - Marker genes were picked for gameplay, not taken from the paper's signatures.
 - The synthetic tissue has not been compared with the real Visium sections.
