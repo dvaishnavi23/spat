@@ -1,5 +1,8 @@
 # spat
 
-- [`immune-neighbors/`](immune-neighbors/): a browser game about spatial transcriptomics in breast cancer (Wu et al., Nature Genetics 2021). Start with its README.
+Two projects, each in its own folder:
 
-The earlier IMC Spatial Interaction Explorer was removed from the working tree. It is still in the git history (last commit `3435b52`).
+- [`imc-spatial-explorer/`](imc-spatial-explorer/): IMC Spatial Interaction Explorer. React + Express app for exploring segmented cell-level IMC data.
+- [`immune-neighbors/`](immune-neighbors/): a browser game about spatial transcriptomics in breast cancer (Wu et al., Nature Genetics 2021).
+
+Each folder has its own README, dependencies and `.gitignore`.
