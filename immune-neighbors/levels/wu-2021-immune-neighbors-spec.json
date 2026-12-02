@@ -1,0 +1,124 @@
+{
+  "level_id": "wu-2021-immune-neighbors",
+  "title": "Immune Neighbors",
+  "paper_citation": "Wu et al., Nature Genetics 2021",
+  "paper_doi": "10.1038/s41588-021-00911-1",
+  "data_doi": "10.5281/zenodo.4739739",
+  "learning_objective": "Players learn that in breast tumors, immune cells and fibroblast types occupy recognizable neighborhoods, and that PD-L1/PD-L2+ macrophages are found beside PD-1+ T cells, by finding those neighborhoods through gene co-expression.",
+  "niches": [
+    { "id": "cancer", "name": "Cancer region", "marker_genes": ["EPCAM", "KRT19"], "color": "#e11d48", "gameplay_role": "landmark" },
+    { "id": "mycaf_front", "name": "Myofibroblast-rich cancer", "marker_genes": ["EPCAM", "ACTA2", "TAGLN"], "color": "#fb923c", "gameplay_role": "target", "display_as": "cancer" },
+    { "id": "aggregate", "name": "Lymphocyte aggregate", "marker_genes": ["MS4A1", "CD3D", "CXCL12"], "color": "#22d3ee", "gameplay_role": "target" },
+    { "id": "contact", "name": "PD-1 T cell meets PD-L1 macrophage", "marker_genes": ["PDCD1", "CD274", "PDCD1LG2"], "color": "#f472b6", "gameplay_role": "target", "display_as": "aggregate" },
+    { "id": "lone_macrophage", "name": "PD-L1 macrophages alone", "marker_genes": ["CD68", "CD274"], "color": "#a78bfa", "gameplay_role": "decoy" },
+    { "id": "stroma", "name": "Connective tissue", "marker_genes": ["ACTA2", "CXCL12"], "color": "#94a3b8", "gameplay_role": "neutral" }
+  ],
+  "gene_info": {
+    "EPCAM": "cancer cells",
+    "KRT19": "cancer cells",
+    "ACTA2": "myofibroblasts, vessels",
+    "TAGLN": "myofibroblasts",
+    "CXCL12": "inflammatory fibroblasts",
+    "CXCL14": "inflammatory fibroblasts",
+    "MS4A1": "B cells",
+    "CD3D": "T cells",
+    "CD8A": "cytotoxic T cells",
+    "PDCD1": "PD-1 (on T cells)",
+    "CXCR4": "chemokine receptor",
+    "CXCR3": "chemokine receptor",
+    "CD68": "macrophages",
+    "CD274": "PD-L1",
+    "PDCD1LG2": "PD-L2",
+    "CXCL10": "chemokine (macrophages)"
+  },
+  "objectives": [
+    {
+      "id": "find-cancer",
+      "prompt": "Find the cancer cells.",
+      "genes": ["EPCAM", "KRT19"],
+      "lens_hint": "Switch on EPCAM and KRT19. Cancer cells light up both.",
+      "accept": ["cancer", "mycaf_front"],
+      "needed": 3,
+      "wrong_clues": {
+        "stroma": "Connective tissue. Cancer cells light EPCAM and KRT19.",
+        "aggregate": "Immune cells live here, not cancer cells.",
+        "contact": "Immune neighbors here, not cancer cells.",
+        "lone_macrophage": "A macrophage patch, not cancer cells."
+      },
+      "finding": {
+        "title": "Every spot is a mixture",
+        "reported": "Each Visium spot is about 55 µm across and holds several cells. The authors estimated every spot's cell-type mix with a model (Stereoscope) trained on single-cell data matched by tumor subtype. The text says cell types were associated with the matching pathologist annotations, but gives no numerical agreement score.",
+        "inferred": "",
+        "game_note": "Here each spot's genes come from a made-up cell-type mix. Real spots blur at region edges in the same way."
+      }
+    },
+    {
+      "id": "find-aggregate",
+      "prompt": "Find a lymphocyte aggregate: B cells and T cells together.",
+      "genes": ["MS4A1", "CD3D"],
+      "lens_hint": "Use Overlap with MS4A1 and CD3D. Only spots high in both stay bright.",
+      "accept": ["aggregate", "contact"],
+      "needed": 3,
+      "wrong_clues": {
+        "cancer": "Cancer region. B cells (MS4A1) and T cells (CD3D) are missing.",
+        "mycaf_front": "Cancer and fibroblasts. No B or T cells here.",
+        "stroma": "Connective tissue with few lymphocytes.",
+        "lone_macrophage": "Macrophages only. Look for B and T cells together."
+      },
+      "finding": {
+        "title": "Inflammatory fibroblasts sit with lymphocytes",
+        "reported": "Inflammatory fibroblasts (iCAFs) were found across invasive cancer, stroma and lymphocyte aggregates, and they co-localized with B cells and CD4+ and CD8+ T cells. The spatial data were six in-house samples plus seven external HER2+ tumors; the text does not break the co-localization down per cohort.",
+        "inferred": "Spots rich in iCAFs and T cells sat next to chemokine ligand and receptor pairs such as CXCL12/CXCL14 with CXCR4, and CXCL10 with CXCR3. The authors propose iCAFs help regulate immune cells. This is predicted from expression, not tested.",
+        "game_note": "Now switch on CXCL12 and CXCL14 and look at the aggregate you found."
+      }
+    },
+    {
+      "id": "find-contact",
+      "prompt": "Find spots where a PD-1 T cell sits beside a PD-L1 macrophage.",
+      "genes": ["PDCD1", "CD274"],
+      "lens_hint": "Overlap PDCD1 (PD-1) with CD274 (PD-L1). PDCD1LG2 (PD-L2) works too.",
+      "accept": ["contact"],
+      "needed": 3,
+      "wrong_clues": {
+        "aggregate": "T cells (PDCD1) here, but no PD-L1 macrophage. Need both.",
+        "lone_macrophage": "PD-L1 here, but no PD-1 T cell. Need both.",
+        "cancer": "Neither PD-1 T cells nor PD-L1 macrophages here.",
+        "mycaf_front": "Neither PD-1 T cells nor PD-L1 macrophages here.",
+        "stroma": "Neither PD-1 T cells nor PD-L1 macrophages here."
+      },
+      "finding": {
+        "title": "PD-L1 macrophages stand next to PD-1 T cells",
+        "reported": "A macrophage type called LAM2 correlated positively with CD4+ and CD8+ T cells in eight tumors across all three breast cancer subtypes. Spots containing both showed CD274 with PDCD1 and PDCD1LG2 with PDCD1 co-expression. Separately, the CITE-seq immune profiling (a different part of the study) found PD-L1/PD-L2+ macrophage populations associated with clinical outcome.",
+        "inferred": "The authors read this as a sign of immunoregulatory interaction. It rests on proximity and expression. The paper did not test whether these macrophages switch T cells off, and this game does not claim they do.",
+        "game_note": "PD-L1 alone or PD-1 alone was not enough here. The finding is about the pair being neighbors."
+      }
+    },
+    {
+      "id": "find-mycaf",
+      "prompt": "Find cancer spots mixed with myofibroblasts: EPCAM with ACTA2.",
+      "genes": ["EPCAM", "ACTA2"],
+      "lens_hint": "Overlap EPCAM with ACTA2. Plain stroma has ACTA2 but no EPCAM.",
+      "accept": ["mycaf_front"],
+      "needed": 3,
+      "wrong_clues": {
+        "cancer": "Cancer cells, but few myofibroblast genes. Need EPCAM and ACTA2 together.",
+        "stroma": "Fibroblasts (ACTA2) but no cancer cells (EPCAM). Need both.",
+        "aggregate": "An immune aggregate, not myofibroblasts.",
+        "contact": "Immune neighbors, not myofibroblasts.",
+        "lone_macrophage": "A macrophage patch, not myofibroblasts."
+      },
+      "finding": {
+        "title": "Two fibroblast types, two neighborhoods",
+        "reported": "Myofibroblast-like CAFs (myCAFs) were enriched in invasive cancer regions, while inflammatory CAFs (iCAFs) were spread more widely. The two were modestly negatively correlated in five of six in-house samples.",
+        "inferred": "This fits different fibroblast states occupying different neighborhoods. The study maps where they are, not what they cause.",
+        "game_note": "Real invasive regions are irregular. Here the myofibroblast-rich spots form a patchy band inside the cancer edge."
+      }
+    }
+  ],
+  "mechanics": {
+    "player_tools": ["Transcriptome Lens", "Overlap view", "Tag spot"],
+    "win_condition": "Complete all four objectives by tagging three correct spots for each.",
+    "fail_condition": "None. Wrong tags only cost accuracy and show a clue."
+  },
+  "takeaway_summary": "In these breast tumors, PD-L1/PD-L2+ macrophages, PD-1+ T cells and different fibroblast types were found in recognizable neighborhoods, and the authors infer that some of them interact. The paper maps those neighborhoods. It does not show what they do to the tumor."
+}
